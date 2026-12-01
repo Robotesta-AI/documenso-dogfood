@@ -3,8 +3,7 @@ name: 'Extract and upload translations'
 on:
   workflow_dispatch:
   workflow_call:
-  push:
-    branches: ['main']
+  # Dogfood copy (DSO-33): not started on push to main; it would open its own pull requests.
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
