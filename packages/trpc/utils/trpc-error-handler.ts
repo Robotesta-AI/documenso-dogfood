@@ -30,6 +30,10 @@ export const handleTrpcRouterError = (
   // Only fully log the error on certain conditions since some errors are expected.
   if (isLoggableAppError || isLoggableTrpcError) {
     errorLogger.error(error);
+
+    // Dogfood copy (DSO-34): report the same errors to Sentry when it is set up.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (globalThis as any).__dogfoodCaptureException?.(error.cause || error, { path: path ?? 'unknown' });
   } else {
     errorLogger.info('TRPC_ERROR_HANDLER');
   }

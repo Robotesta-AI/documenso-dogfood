@@ -14,6 +14,20 @@ import { getLoadContext } from './hono/server/load-context.js';
 import server from './hono/server/router.js';
 import * as build from './index.js';
 
+// Dogfood copy (DSO-34, ours, not Documenso's): report errors to Sentry when SENTRY_DSN is set.
+// The DSN comes only from the environment; without it nothing is sent.
+if (process.env.SENTRY_DSN) {
+  const Sentry = await import('@sentry/node');
+
+  Sentry.init({
+    dsn: process.env.SENTRY_DSN,
+    release: process.env.SENTRY_RELEASE || `documenso@${process.env.npm_package_version || 'unknown'}`,
+    environment: process.env.SENTRY_ENVIRONMENT || 'dogfood',
+  });
+
+  globalThis.__dogfoodCaptureException = (error, tags) => Sentry.captureException(error, { tags });
+}
+
 // Sub-path the app is served under (e.g. "/ESign"). Empty = root.
 // Must match the basePath used by the Hono router and the Vite `base`/RR
 // `basename` so that hashed asset URLs like `/ESign/assets/app-xxx.css`

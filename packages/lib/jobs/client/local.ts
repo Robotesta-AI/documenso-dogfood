@@ -313,6 +313,10 @@ export class LocalJobProvider extends BaseJobProvider {
       } catch (error) {
         console.log(`[JOBS]: Job ${options.name} failed`, error);
 
+        // Dogfood copy (DSO-34): report the failed job to Sentry when it is set up.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (globalThis as any).__dogfoodCaptureException?.(error, { job: options.name });
+
         const taskHasExceededRetries = error instanceof BackgroundTaskExceededRetriesError;
         const jobHasExceededRetries =
           backgroundJob.retried >= backgroundJob.maxRetries && !(error instanceof BackgroundTaskFailedError);
@@ -451,6 +455,10 @@ export class LocalJobProvider extends BaseJobProvider {
           });
 
           console.log(`[JOBS:${task.id}] Task failed`, err);
+
+          // Dogfood copy (DSO-34): report the failed task to Sentry when it is set up.
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          (globalThis as any).__dogfoodCaptureException?.(err, { jobRun: jobId, task: task.name });
 
           throw new BackgroundTaskFailedError('Task failed');
         }
