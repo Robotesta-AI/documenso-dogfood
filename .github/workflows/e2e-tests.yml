@@ -13,7 +13,7 @@ concurrency:
 jobs:
   e2e_tests:
     name: 'E2E Tests'
-    timeout-minutes: 60
+    timeout-minutes: 90 # the full run takes 49-60 minutes on a GitHub runner
     runs-on: ubuntu-24.04 # Playwright 1.56.1 has no browsers for ubuntu-latest (26.04)
     steps:
       - uses: actions/checkout@v4
