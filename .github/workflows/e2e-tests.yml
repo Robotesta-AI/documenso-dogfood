@@ -24,7 +24,9 @@ jobs:
       - uses: ./.github/actions/node-install
 
       - name: Start Services
-        run: npm run dx:up
+        # minio/minio is no longer on Docker Hub; the tests store files in the database
+        # (NEXT_PUBLIC_UPLOAD_TRANSPORT="database"), so start every service but minio.
+        run: docker compose -f docker/development/compose.yml up -d database inbucket redis gotenberg
 
       - uses: ./.github/actions/playwright-install
 
